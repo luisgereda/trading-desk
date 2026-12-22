@@ -4,9 +4,20 @@ A personal research desk on [Stream Agents](https://getstream.io/agents/docs/). 
 
 It trades an Alpaca **paper** account only. The server refuses to start on any other broker URL.
 
-## Demo
+## How it looks
 
-[Watch the demo (1 min 54 s)](docs/demo.mp4): Find trades, the analysts on a video call, the verdict with charts, the replay, and talking to an analyst directly. It was recorded on 18 December, before the Buy/Sell buttons: the order step it shows is the earlier approval card.
+![The desk calls its analysts, each in their own office, then they meet to decide](docs/call.gif)
+
+The desk gets its analysts on a call. Each one reports from their own office, then all five meet to decide.
+
+| | |
+|---|---|
+| ![Bull speaking on the research call](docs/screenshots/video-call.png) | ![The decision call with all five agents](docs/screenshots/decision-call.png) |
+| The research call: each analyst reports back. | The decision call: News, Fundamentals, Bull and Bear argue the trade. |
+| ![A verdict with its chart and the Buy form](docs/screenshots/buy-sell.png) | ![Talking to the Bull directly](docs/screenshots/talk-to-an-analyst.png) |
+| The verdict with its chart, and Buy/Sell under it: you type the size, the risk rules check it. | Click an analyst to talk to them directly. |
+
+The full demo (1 min 54 s) is [`docs/demo.mp4`](docs/demo.mp4); GitHub doesn't play videos stored in a repo, so download it to watch. It was recorded before the Buy/Sell buttons, so its order step is the earlier approval card.
 
 ## What you can ask
 
@@ -97,7 +108,8 @@ getstream agents simulate desk                   # conversations in agents/desk/
 | `server/src/db` | SQLite store: proposals, audit log, news read. The file is `server/data/desk.sqlite`. |
 | `web/src` | React page: chat on `AgentSessionView`, the Buy/Sell rows under each verdict, the account panel. |
 | `web/src/stage` | The analysts' video call and its replay. |
-| `docs/demo.mp4`, the art at the top level | The demo video, and the source art made with ChatGPT. |
+| `docs` | The demo video, the GIF and the screenshots in this README. |
+| The art at the top level | The source art made with ChatGPT. |
 | `web/src/charts` | The charts drawn inside replies, and their preview page. |
 | `FEEDBACK.md` | Product gaps found while building, for the Agents team. |
 
