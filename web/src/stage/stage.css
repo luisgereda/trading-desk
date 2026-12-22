@@ -1,0 +1,1576 @@
+/*
+ * The desk's video call above a desk reply, after the "morning call" ChatGPT drew:
+ * each agent on camera at its own desk in its own office. Motion follows
+ * .claude/skills/animate and choreograph: transform and opacity only, one entrance
+ * per view, nothing blocks the reply, and no motion under prefers-reduced-motion.
+ *
+ * Inside a camera picture, sizes are in tile pixels: a picture is 684 of them wide,
+ * so one is --px = 100cqw / 684. Robots and props are drawn with hard pixel edges.
+ */
+.desk-reply {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-8);
+  min-width: 0;
+}
+
+.call-stage {
+  min-width: 0;
+  animation: call-in 200ms var(--ease-out) both;
+}
+
+@keyframes call-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* The call window: dark, like a video-call app. */
+.call {
+  --call-bg: #0b1424;
+  --call-panel: #131e33;
+  --call-text: #e6ebf5;
+  --call-muted: #8b95a7;
+  --call-live: #3ddc97;
+  --desk-light: #7aa7ff;
+  --news-light: #b9a3ff;
+  --fundamentals-light: #5fd3e0;
+  --bull-light: #5fe0a0;
+  --bear-light: #ff8aa5;
+  container: call / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-12);
+  padding: var(--s-12) var(--s-16) var(--s-12);
+  border-radius: 16px;
+  background: var(--call-bg);
+  color: var(--call-text);
+}
+
+.call__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-8);
+  min-width: 0;
+  min-height: 32px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.call__title {
+  display: flex;
+  align-items: center;
+  gap: var(--s-6);
+  min-width: 0;
+  font-weight: var(--w-medium);
+  white-space: nowrap;
+}
+
+.call__icon {
+  flex-shrink: 0;
+  font-size: 18px;
+  font-weight: var(--w-regular);
+  color: var(--desk-light);
+}
+
+.call__name {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.call__ended {
+  flex-shrink: 0;
+  padding: 2px var(--s-8);
+  border-radius: 6px;
+  background: var(--call-panel);
+  font-weight: var(--w-regular);
+  color: var(--call-muted);
+}
+
+.call--done .call__subject::before {
+  content: none;
+}
+
+.call__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  flex-shrink: 0;
+}
+
+.call__btn,
+.call__icon-btn,
+.call__transcript {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-6);
+  height: 32px;
+  padding: 0 var(--s-12);
+  border: 1px solid #2a3651;
+  border-radius: 8px;
+  background: var(--call-panel);
+  color: var(--call-text);
+  font: var(--w-medium) 13px/18px var(--font-sans);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.call__icon-btn {
+  justify-content: center;
+  width: 32px;
+  padding: 0;
+  border-color: transparent;
+  background: none;
+}
+
+.call__btn i,
+.call__icon-btn i,
+.call__transcript i {
+  font-size: 16px;
+  font-weight: var(--w-regular);
+}
+
+.call__btn:hover,
+.call__icon-btn:hover,
+.call__transcript:hover {
+  background: #1c2943;
+}
+
+.call__btn:focus-visible,
+.call__icon-btn:focus-visible,
+.call__transcript:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px #4586ff;
+}
+
+.call__transcript {
+  padding: 0 var(--s-4);
+  border-color: transparent;
+  background: none;
+}
+
+.call__chevron {
+  transition: transform 200ms var(--ease-out);
+}
+
+.call__transcript[aria-expanded="true"] .call__chevron {
+  transform: rotate(180deg);
+}
+
+.call__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-8);
+  margin-top: calc(var(--s-4) * -1);
+}
+
+.call__stats {
+  display: flex;
+  align-items: center;
+  gap: var(--s-6);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--call-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.call__stats i {
+  vertical-align: -2px;
+}
+
+/* The finished call: everyone on one row, each framed on themselves at their desk. */
+.call__stage {
+  position: relative;
+  container-type: inline-size;
+}
+
+.call-strip {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: var(--s-8);
+}
+
+.call-thumb {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 320 / 298;
+  border-radius: 10px;
+  background: #050b16;
+}
+
+/* The picture is 684 x 378 tile pixels; the frame shows 320 x 298 of them around the robot. */
+.call-thumb__frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 213.75%;
+  transform: translate(-10.82%, -21.16%);
+}
+
+.call-thumb--right .call-thumb__frame {
+  transform: translate(-42.4%, -21.16%);
+}
+
+.call-thumb::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 40%;
+  background: linear-gradient(to top, rgba(5, 11, 22, 0.75), transparent);
+  pointer-events: none;
+}
+
+.call-thumb__name {
+  position: absolute;
+  z-index: 1;
+  left: var(--s-4);
+  right: var(--s-4);
+  bottom: 6%;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: var(--w-medium);
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+@container call (max-width: 560px) {
+  .call-thumb__name {
+    font-size: 11px;
+    line-height: 14px;
+  }
+  .call-strip {
+    gap: var(--s-4);
+  }
+}
+
+@container call (max-width: 440px) {
+  .call__subject,
+  .call__ended {
+    display: none;
+  }
+  .call__btn {
+    padding: 0 var(--s-8);
+  }
+}
+
+.call__subject {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: var(--w-regular);
+  color: var(--call-muted);
+}
+
+.call__subject:empty {
+  display: none;
+}
+
+.call__subject::before {
+  content: "/";
+  margin-right: var(--s-6);
+}
+
+.call__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  flex-shrink: 0;
+}
+
+.call__people {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  color: var(--call-muted);
+}
+
+.call__people i {
+  color: var(--call-live);
+}
+
+.call__timer {
+  display: flex;
+  align-items: center;
+  gap: var(--s-6);
+  padding: 2px var(--s-8);
+  border-radius: 999px;
+  background: var(--call-panel);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.call__timer--ended {
+  color: var(--call-muted);
+}
+
+.call__rec {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--call-live);
+  animation: call-blink 1.2s steps(2) infinite;
+}
+
+@keyframes call-blink {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+/* The picture area keeps one shape, so switching between a close-up and the grid never moves the page. */
+.call__view {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 684 / 378;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #050b16;
+}
+
+.call-closeup,
+.call-grid,
+.call-title,
+.call-layer {
+  position: absolute;
+  inset: 0;
+}
+
+/* A cut is a crossfade: the old view fades out on top of the new one. */
+.call-layer--out {
+  z-index: 1;
+  pointer-events: none;
+  animation: call-view-out 280ms var(--ease-out) forwards;
+}
+
+@keyframes call-view-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes call-view-in {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+
+/* The title card. */
+.call-title img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.call-title__text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 7cqw;
+  background: linear-gradient(
+    90deg,
+    rgba(5, 11, 22, 0.78) 0%,
+    rgba(5, 11, 22, 0.35) 55%,
+    rgba(5, 11, 22, 0) 80%
+  );
+}
+
+.call-title__meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #cfd8e8;
+}
+
+.call-title__name {
+  max-width: 60%;
+  font-size: clamp(20px, 6cqw, 40px);
+  line-height: 1.1;
+  font-weight: var(--w-medium);
+}
+
+.call-title__rule {
+  width: 32px;
+  height: 2px;
+  background: var(--call-text);
+}
+
+.call-title__sub {
+  font-size: 13px;
+  color: #cfd8e8;
+}
+
+/* One camera picture. */
+.call-picture {
+  --px: calc(100cqw / 684);
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 684 / 378;
+  overflow: hidden;
+}
+
+.call-closeup .call-picture {
+  width: 100%;
+}
+
+.call-picture__office {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.call-picture__prop {
+  position: absolute;
+  max-width: none;
+  image-rendering: pixelated;
+}
+
+.call-picture__prop--mirrored {
+  transform: scaleX(-1);
+}
+
+/* The robot: its 4×4 sheet, moved so one 128-pixel cell shows. */
+.call-robot {
+  position: absolute;
+  overflow: hidden;
+}
+
+.call-robot__sheet {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 400%;
+  height: 400%;
+  max-width: none;
+  image-rendering: pixelated;
+  animation-timing-function: step-end;
+  animation-iteration-count: infinite;
+}
+
+.call-robot--idle .call-robot__sheet {
+  animation-name: call-idle;
+  animation-duration: 3.2s;
+}
+
+.call-robot--talk .call-robot__sheet {
+  transform: translate(0, -25%);
+  animation-name: call-talk;
+  animation-duration: 2.4s;
+}
+
+.call-robot--type .call-robot__sheet {
+  transform: translate(0, -50%);
+  animation: call-type 0.8s steps(4) infinite;
+}
+
+.call-robot--thumbs .call-robot__sheet {
+  transform: translate(-25%, -75%);
+  animation: none;
+}
+
+/* Cheering a few times, then a thumbs up that stays. */
+.call-robot--cheer .call-robot__sheet {
+  transform: translate(-25%, -75%);
+  animation: call-cheer 3s step-end 1 both;
+}
+
+/* Not everyone blinks or talks in time. */
+.call-robot--news .call-robot__sheet {
+  animation-delay: -0.7s;
+}
+.call-robot--fundamentals .call-robot__sheet {
+  animation-delay: -1.3s;
+}
+.call-robot--bull .call-robot__sheet {
+  animation-delay: -1.9s;
+}
+.call-robot--bear .call-robot__sheet {
+  animation-delay: -2.5s;
+}
+.call-robot--cheer.call-robot--news .call-robot__sheet,
+.call-robot--cheer.call-robot--fundamentals .call-robot__sheet,
+.call-robot--cheer.call-robot--bull .call-robot__sheet,
+.call-robot--cheer.call-robot--bear .call-robot__sheet {
+  animation-delay: 0s;
+}
+
+@keyframes call-idle {
+  0% {
+    transform: translate(0, 0);
+  }
+  30% {
+    transform: translate(-25%, 0);
+  }
+  60% {
+    transform: translate(-50%, 0);
+  }
+  90%,
+  100% {
+    transform: translate(-75%, 0);
+  }
+}
+
+@keyframes call-talk {
+  0% {
+    transform: translate(0, -25%);
+  }
+  12% {
+    transform: translate(-75%, -25%);
+  }
+  24% {
+    transform: translate(0, -25%);
+  }
+  36% {
+    transform: translate(-25%, -25%);
+  }
+  50% {
+    transform: translate(0, -25%);
+  }
+  62% {
+    transform: translate(-75%, -25%);
+  }
+  74% {
+    transform: translate(-50%, -25%);
+  }
+  88%,
+  100% {
+    transform: translate(0, -25%);
+  }
+}
+
+@keyframes call-type {
+  from {
+    transform: translate(0, -50%);
+  }
+  to {
+    transform: translate(-100%, -50%);
+  }
+}
+
+@keyframes call-cheer {
+  0%,
+  20%,
+  40%,
+  60% {
+    transform: translate(-50%, -75%);
+  }
+  10%,
+  30%,
+  50%,
+  70% {
+    transform: translate(-75%, -75%);
+  }
+  80%,
+  100% {
+    transform: translate(-25%, -75%);
+  }
+}
+
+/* The laptop's screen, sheared onto the picture's screen by call.ts. */
+.call-screen {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--px) * 10);
+  transform-origin: 0 0;
+  color: var(--call-text);
+}
+
+.call-screen__label {
+  font-family: var(--font-mono);
+  font-size: calc(var(--px) * 13);
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.call-screen__label--desk {
+  color: var(--desk-light);
+}
+.call-screen__label--news {
+  color: var(--news-light);
+}
+.call-screen__label--fundamentals {
+  color: var(--fundamentals-light);
+}
+.call-screen__label--bull {
+  color: var(--bull-light);
+}
+.call-screen__label--bear {
+  color: var(--bear-light);
+}
+
+/* A working analyst's chart, its bars rising and falling. */
+.call-screen__bars {
+  display: flex;
+  align-items: flex-end;
+  gap: calc(var(--px) * 6);
+  flex: 1;
+  margin-top: calc(var(--px) * 8);
+}
+
+.call-screen__bar {
+  flex: 1;
+  height: 100%;
+  border-radius: calc(var(--px) * 2) calc(var(--px) * 2) 0 0;
+  transform-origin: bottom;
+  animation: call-bar 1.6s var(--ease-in-out) infinite alternate;
+}
+
+.call-screen__bar:nth-child(1) {
+  transform: scaleY(0.35);
+  animation-delay: -0.2s;
+}
+.call-screen__bar:nth-child(2) {
+  transform: scaleY(0.55);
+  animation-delay: -0.9s;
+}
+.call-screen__bar:nth-child(3) {
+  transform: scaleY(0.45);
+  animation-delay: -0.5s;
+}
+.call-screen__bar:nth-child(4) {
+  transform: scaleY(0.75);
+  animation-delay: -1.3s;
+}
+.call-screen__bar:nth-child(5) {
+  transform: scaleY(0.6);
+  animation-delay: -0.1s;
+}
+.call-screen__bar:nth-child(6) {
+  transform: scaleY(0.9);
+  animation-delay: -0.7s;
+}
+
+@keyframes call-bar {
+  from {
+    transform: scaleY(0.25);
+  }
+  to {
+    transform: scaleY(0.95);
+  }
+}
+
+.call-screen__bar--desk {
+  background: var(--desk-light);
+}
+.call-screen__bar--news {
+  background: var(--news-light);
+}
+.call-screen__bar--fundamentals {
+  background: var(--fundamentals-light);
+}
+.call-screen__bar--bull {
+  background: var(--bull-light);
+}
+.call-screen__bar--bear {
+  background: var(--bear-light);
+}
+
+/* On the call: the others' faces in small tiles. */
+.call-screen__call {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--px) * 5);
+  flex: 1;
+}
+
+.call-screen__face {
+  border-radius: calc(var(--px) * 3);
+  background: #23304a;
+}
+
+.call-screen__face--desk {
+  background: #2b5be0;
+}
+.call-screen__face--news {
+  background: #6a3fc8;
+}
+.call-screen__face--fundamentals {
+  background: #0f7a6c;
+}
+.call-screen__face--bull {
+  background: #1e8a3c;
+}
+.call-screen__face--bear {
+  background: #c8243a;
+}
+
+.call-screen__mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--px) * 4);
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: calc(var(--px) * 13);
+  text-transform: uppercase;
+  color: var(--call-live);
+}
+
+.call-screen__mark i {
+  font-size: calc(var(--px) * 44);
+  line-height: 1;
+}
+
+.call-screen__mark--failed {
+  color: var(--bear-light);
+}
+
+/* A robot's face, cropped from the first cell of its sheet (head around 64, 54 of 128). */
+.call-face {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 1;
+}
+
+.call-face img {
+  position: absolute;
+  left: -16.67%;
+  top: -6.25%;
+  width: 533.33%;
+  height: 533.33%;
+  max-width: none;
+  image-rendering: pixelated;
+}
+
+.call-face--talking img {
+  animation: call-face-talk 0.5s step-end infinite;
+}
+
+@keyframes call-face-talk {
+  0% {
+    transform: translate(0, -25%);
+  }
+  50% {
+    transform: translate(-75%, -25%);
+  }
+}
+
+/* A one-to-one call on the laptop: the other's face, name, voice and hang-up button. */
+.call-screen__one {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--px) * 4);
+  flex: 1;
+}
+
+.call-screen__one .call-face {
+  width: 40%;
+  border-radius: 50%;
+  background: #1c2a45;
+}
+
+.call-screen__who {
+  font-family: var(--font-mono);
+  font-size: calc(var(--px) * 13);
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.call-screen__wave {
+  display: flex;
+  height: calc(var(--px) * 14);
+  color: var(--call-live);
+}
+
+.call-screen__wave .call-bars {
+  gap: calc(var(--px) * 3);
+  height: 100%;
+}
+
+.call-screen__wave .call-bars span {
+  width: calc(var(--px) * 3);
+}
+
+.call-screen__hangup {
+  display: grid;
+  place-items: center;
+  width: calc(var(--px) * 30);
+  height: calc(var(--px) * 16);
+  border-radius: 999px;
+  background: #e5484d;
+  color: #ffffff;
+  font-size: calc(var(--px) * 11);
+}
+
+.call-screen__hangup i {
+  transform: rotate(135deg);
+}
+
+/* A group call on the laptop: the others' faces in a grid, and the controls. */
+.call-screen__group {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--px) * 5);
+  flex: 1;
+  min-height: 0;
+}
+
+.call-screen__faces {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: calc(var(--px) * 4);
+  flex: 1;
+  min-height: 0;
+}
+
+.call-screen__faces--one {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.call-screen__cell {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: calc(var(--px) * 3);
+}
+
+.call-screen__cell .call-face {
+  height: 100%;
+}
+
+.call-screen__cell--speaking {
+  box-shadow: inset 0 0 0 calc(var(--px) * 2) var(--call-live);
+}
+
+.call-screen__cell--desk {
+  background: #1d3f8f;
+}
+.call-screen__cell--news {
+  background: #4a2c8c;
+}
+.call-screen__cell--fundamentals {
+  background: #0d5a50;
+}
+.call-screen__cell--bull {
+  background: #17632c;
+}
+.call-screen__cell--bear {
+  background: #8c1a2a;
+}
+
+.call-screen__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--px) * 8);
+  font-size: calc(var(--px) * 11);
+  color: var(--call-muted);
+}
+
+/* Who is on camera, in the grid: a pill over the picture, and a voice pill when talking. */
+.call-pill {
+  position: absolute;
+  top: calc(var(--px) * 16);
+  left: calc(var(--px) * 16);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(11, 20, 36, 0.86);
+  font-size: clamp(9px, calc(var(--px) * 24), 12px);
+  line-height: 1.4;
+  font-weight: var(--w-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.call-pill--voice {
+  left: auto;
+  right: calc(var(--px) * 16);
+  color: var(--call-live);
+}
+
+/* Joining: the camera is not on yet. */
+.call-joining {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: rgba(5, 11, 22, 0.86);
+  font-size: 11px;
+  color: #cfd8e8;
+}
+
+.call-joining i {
+  font-size: 18px;
+  color: var(--call-live);
+  animation: call-blink 0.9s steps(2) infinite;
+}
+
+/* The close-up: the agent's name, and what it is working on. */
+.call-tag {
+  position: absolute;
+  top: calc(var(--px) * 18);
+  left: calc(var(--px) * 18);
+  padding: 2px 8px;
+  border-left: 3px solid;
+  border-radius: 2px;
+  background: rgba(11, 20, 36, 0.88);
+  font-size: max(11px, calc(var(--px) * 14));
+  line-height: 1.4;
+  font-weight: var(--w-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.call-tag--desk {
+  border-color: var(--desk-light);
+}
+.call-tag--news {
+  border-color: var(--news-light);
+}
+.call-tag--fundamentals {
+  border-color: var(--fundamentals-light);
+}
+.call-tag--bull {
+  border-color: var(--bull-light);
+}
+.call-tag--bear {
+  border-color: var(--bear-light);
+}
+
+.call-card {
+  position: absolute;
+  top: calc(var(--px) * 18);
+  right: calc(var(--px) * 18);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 44%;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: rgba(11, 20, 36, 0.9);
+}
+
+.call-card__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 14px;
+  text-transform: uppercase;
+  color: var(--call-muted);
+}
+
+.call-card__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--call-live);
+  animation: call-blink 1.2s steps(2) infinite;
+}
+
+.call-card__text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: max(11px, calc(var(--px) * 15));
+  line-height: 1.35;
+  font-weight: var(--w-medium);
+}
+
+/*
+ * The grid: as many columns and rows as there are people (and the notes), each
+ * camera as wide as fits both across and down the picture area.
+ */
+.call-grid {
+  --gap: 8px;
+  --name: 0px;
+  --w: min(
+    calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols)),
+    calc(
+      (
+          (55.2632cqw - (var(--rows) - 1) * var(--gap)) / var(--rows) -
+            var(--name)
+        ) *
+        1.8095
+    )
+  );
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--w));
+  justify-content: center;
+  align-content: center;
+  gap: var(--gap);
+}
+
+.call-tile {
+  position: relative;
+  container: tile / inline-size;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--call-panel);
+}
+
+/* The speaker's camera lights up. */
+.call-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+.call-tile--speaking::after {
+  border-color: var(--call-live);
+}
+
+.call-grid--duo {
+  --name: 34px;
+}
+
+.call-tile__name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--name);
+  padding: 0 10px;
+  font-size: 12px;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+.call-tile__dot {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.call-tile__dot--desk {
+  background: var(--desk-light);
+}
+.call-tile__dot--news {
+  background: var(--news-light);
+}
+.call-tile__dot--fundamentals {
+  background: var(--fundamentals-light);
+}
+.call-tile__dot--bull {
+  background: var(--bull-light);
+}
+.call-tile__dot--bear {
+  background: var(--bear-light);
+}
+
+.call-tile__who {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: var(--w-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.call-tile__role {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--call-muted);
+}
+
+.call-tile__state {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  font-size: 14px;
+}
+
+.call-tile__ok {
+  color: var(--call-live);
+}
+
+.call-tile__failed {
+  color: var(--bear-light);
+}
+
+.call-tile__more {
+  color: var(--call-muted);
+}
+
+@container tile (max-width: 210px) {
+  .call-tile__role {
+    display: none;
+  }
+}
+
+@container tile (max-width: 130px) {
+  .call-tile__name {
+    gap: 4px;
+    padding: 0 5px;
+    font-size: 10px;
+  }
+  .call-tile__state {
+    font-size: 12px;
+  }
+}
+
+/* The shared notes, and then the verdict. */
+.call-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--call-panel);
+  animation: call-view-in 240ms var(--ease-out) both;
+}
+
+.call-notes__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 14px;
+  text-transform: uppercase;
+  color: var(--call-muted);
+}
+
+.call-notes__title {
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: var(--w-medium);
+}
+
+.call-notes--verdict {
+  box-shadow: inset 0 0 0 1px rgba(61, 220, 151, 0.5);
+}
+
+.call-notes--verdict .call-notes__title {
+  color: var(--call-live);
+}
+
+.call-notes__verdict {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.call-notes__list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.call-notes__item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 11px;
+  line-height: 15px;
+  animation: call-in 200ms var(--ease-out) both;
+}
+
+.call-notes__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #cfd8e8;
+}
+
+.call-notes__text b {
+  font-weight: var(--w-medium);
+  color: var(--call-text);
+}
+
+@container (max-width: 520px) {
+  .call-notes {
+    gap: 2px;
+    padding: 5px 6px;
+  }
+  .call-notes__label {
+    display: none;
+  }
+  .call-notes__title {
+    font-size: 11px;
+    line-height: 14px;
+  }
+  .call-notes__item:not(:last-child) {
+    display: none;
+  }
+  .call-notes__item,
+  .call-notes__verdict {
+    font-size: 10px;
+    line-height: 13px;
+  }
+  .call-notes__text {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+}
+
+/* Captions: who is talking, and what they say. */
+.call__caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 64px;
+  text-align: center;
+}
+
+.call__speaker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.call__speaker--desk {
+  color: var(--desk-light);
+}
+.call__speaker--news {
+  color: var(--news-light);
+}
+.call__speaker--fundamentals {
+  color: var(--fundamentals-light);
+}
+.call__speaker--bull {
+  color: var(--bull-light);
+}
+.call__speaker--bear {
+  color: var(--bear-light);
+}
+
+.call__line {
+  max-width: 60ch;
+  margin: 0;
+  font-size: 15px;
+  line-height: 21px;
+  font-weight: var(--w-medium);
+  overflow-wrap: anywhere;
+}
+
+.call__status {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--call-muted);
+}
+
+/* Voice bars: they move while someone talks. */
+.call-bars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 12px;
+}
+
+.call-bars span {
+  width: 2px;
+  height: 100%;
+  border-radius: 1px;
+  background: currentColor;
+  transform: scaleY(0.4);
+}
+
+.call__caption > .call-bars {
+  color: var(--call-muted);
+}
+
+.call-bars--on span {
+  animation: call-voice 520ms steps(3) infinite alternate;
+}
+.call-bars--on span:nth-child(2) {
+  animation-delay: -180ms;
+}
+.call-bars--on span:nth-child(3) {
+  animation-delay: -340ms;
+}
+.call-bars--on span:nth-child(4) {
+  animation-delay: -90ms;
+}
+
+@keyframes call-voice {
+  from {
+    transform: scaleY(0.3);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.call-tile__state .call-bars {
+  color: var(--call-live);
+}
+
+/* The end: a banner and confetti, once. */
+.call-party {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.call-party__banner {
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: var(--s-6);
+  padding: var(--s-4) var(--s-12);
+  border-radius: 999px;
+  background: #ffffff;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: var(--w-medium);
+  color: var(--text);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  animation: call-banner 3.6s var(--ease-out) both;
+}
+
+.call-party__banner i {
+  color: #005fff;
+}
+
+@keyframes call-banner {
+  0% {
+    opacity: 0;
+    scale: 0.9;
+  }
+  8%,
+  85% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1;
+  }
+}
+
+.call-party__piece {
+  position: absolute;
+  top: -4%;
+  width: 6px;
+  height: 10px;
+  animation-name: call-fall;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
+@keyframes call-fall {
+  from {
+    transform: translateY(0) rotate(0);
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(60cqw) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+
+@container call (max-width: 440px) {
+  .call__people {
+    display: none;
+  }
+}
+
+.office-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.office__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s-16);
+  margin-top: var(--s-4);
+}
+
+.office__link i {
+  margin-right: 2px;
+  vertical-align: -2px;
+}
+
+.office__link {
+  border: 0;
+  background: none;
+  padding: var(--s-4) 0;
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--info-text);
+  cursor: pointer;
+}
+
+.office__link:hover {
+  text-decoration: underline;
+}
+
+.office__link:focus-visible {
+  outline: none;
+  border-radius: 2px;
+  box-shadow: var(--focus-ring);
+}
+
+/* The transcript, under the call once the discussion is over. */
+.desk-lines {
+  list-style: none;
+  margin: var(--s-8) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-8);
+}
+
+.desk-line {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: var(--s-8);
+  align-items: start;
+  animation: call-in 200ms var(--ease-out) both;
+}
+
+/* The robot's head from its first idle frame (the 512-pixel sheet at 0.37×). */
+.desk-line__face {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.desk-line__face img {
+  position: absolute;
+  left: -9.7px;
+  top: -3.8px;
+  width: 189.4px;
+  height: 189.4px;
+  max-width: none;
+  image-rendering: pixelated;
+}
+
+.desk-line__face--desk {
+  background: #e3edff;
+}
+.desk-line__face--news {
+  background: #f1ebfe;
+}
+.desk-line__face--fundamentals {
+  background: #e4f5f7;
+}
+.desk-line__face--bull {
+  background: var(--success-bg);
+}
+.desk-line__face--bear {
+  background: var(--error-bg);
+}
+
+.desk-line__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--s-6) var(--s-12);
+  border-radius: 4px 12px 12px 12px;
+  background: var(--bg-pane);
+  border: 1px solid var(--border);
+}
+
+.desk-line__name {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: var(--w-medium);
+  color: var(--text-description);
+}
+
+.desk-line__text {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.desk-line--desk .desk-line__body {
+  background: #f3f7ff;
+  border-color: #c7dbff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .call-stage,
+  .call-closeup,
+  .call-grid,
+  .call-title,
+  .call-notes,
+  .call-notes__item,
+  .desk-line,
+  .call-robot__sheet,
+  .call-face img,
+  .call-screen__bar,
+  .call-bars--on span,
+  .call__rec,
+  .call-card__dot,
+  .call-joining i,
+  .call-party__banner {
+    animation: none !important;
+  }
+  .call-party__piece {
+    display: none;
+  }
+}

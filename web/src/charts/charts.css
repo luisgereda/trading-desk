@@ -1,0 +1,453 @@
+/*
+ * Charts the page draws inside a reply.
+ *
+ * Colours: the close is the Dashboard chart blue. The two averages are reference
+ * lines: gray, told apart by their dashes as well as their shade. Green and red
+ * mean a gain and a loss and nothing else, and every such value also carries its
+ * sign or its side of the zero line.
+ */
+:root {
+  --viz-series: #4586ff;
+  --viz-avg50: #545969;
+  --viz-avg200: #87909f;
+  --viz-muted: #c0c8d2;
+  --viz-gain: #00a46e;
+  --viz-loss: #d90d10;
+  --viz-grid: #ebeef1;
+  --viz-axis: #c0c8d2;
+  --viz-track: #e3edff;
+  --shadow-popover: 0 4px 16px rgba(48, 49, 61, 0.1);
+}
+
+.viz-card {
+  max-width: 760px;
+  margin: var(--s-12) 0;
+  padding: var(--s-16);
+  background: var(--bg-pane);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pane);
+  font: var(--w-regular) 14px/20px var(--font-sans);
+  color: var(--text);
+  /* A reply breaks words anywhere; a label here stays whole. */
+  overflow-wrap: normal;
+}
+.viz-card--note,
+.viz-card--loading {
+  color: var(--text-description);
+  font: var(--w-regular) 13px/16px var(--font-sans);
+}
+.viz-card--loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-4);
+}
+.viz-mono {
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+.viz-up {
+  color: var(--success-text);
+}
+.viz-down {
+  color: var(--error-text);
+}
+.viz-grid {
+  stroke: var(--viz-grid);
+  stroke-width: 1;
+}
+.viz-axis {
+  stroke: var(--viz-axis);
+  stroke-width: 1;
+}
+.viz-crosshair {
+  stroke: var(--text-helper);
+  stroke-width: 1;
+}
+.viz-tick {
+  font: var(--w-regular) 12px/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  fill: var(--text-helper);
+}
+
+/* tooltip: values lead, labels follow */
+.viz-tip {
+  position: absolute;
+  top: var(--s-8);
+  z-index: 2;
+  padding: var(--s-8) var(--s-12);
+  background: var(--bg-pane);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pane);
+  box-shadow: var(--shadow-popover);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.viz-tip__title {
+  margin-bottom: var(--s-4);
+  font: var(--w-regular) 13px/16px var(--font-sans);
+  color: var(--text-description);
+}
+.viz-tip__row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  font: var(--w-regular) 13px/20px var(--font-sans);
+}
+.viz-tip__nokey {
+  flex: none;
+  width: 14px;
+}
+.viz-tip__value {
+  min-width: 76px;
+  font-weight: var(--w-medium);
+  font-variant-numeric: tabular-nums;
+}
+.viz-tip__label {
+  color: var(--text-description);
+}
+
+/* the table twin of a chart */
+.viz-table {
+  margin-top: var(--s-12);
+  font: var(--w-regular) 13px/16px var(--font-sans);
+}
+.viz-table summary {
+  display: inline-block;
+  padding: var(--s-4) 0;
+  color: var(--text-description);
+  cursor: pointer;
+  border-radius: var(--r-field);
+}
+.viz-table summary:hover {
+  color: var(--text);
+}
+.viz-table__scroll {
+  max-height: 240px;
+  margin-top: var(--s-8);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--r-field);
+}
+.viz-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.viz-table th,
+.viz-table td {
+  padding: var(--s-6) var(--s-12);
+  text-align: right;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+}
+.viz-table th {
+  position: sticky;
+  top: 0;
+  background: var(--bg-subtle);
+  color: var(--text-description);
+  font-weight: var(--w-medium);
+}
+.viz-table th:first-child,
+.viz-table td:first-child {
+  text-align: left;
+}
+.viz-table tr:last-child td {
+  border-bottom: 0;
+}
+
+/* ---------- stock chart ---------- */
+.sc__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--s-4) var(--s-12);
+}
+.sc__title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-8);
+  min-width: 0;
+}
+.sc__symbol {
+  font-size: 14px;
+  font-weight: var(--w-medium);
+}
+.sc__name {
+  overflow: hidden;
+  color: var(--text-description);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sc__price {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-8);
+}
+.sc__close {
+  font: var(--w-medium) 18px/24px var(--font-sans);
+}
+.sc__asof {
+  font: var(--w-regular) 13px/16px var(--font-sans);
+  color: var(--text-helper);
+}
+.sc__stats {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--s-8) var(--s-12);
+  margin: var(--s-12) 0;
+}
+.sc__stat {
+  min-width: 0;
+}
+.sc__stat dt {
+  font: var(--w-regular) 13px/16px var(--font-sans);
+  color: var(--text-helper);
+  white-space: nowrap;
+}
+.sc__stat dd {
+  margin: 2px 0 0;
+  font: var(--w-medium) 14px/20px var(--font-sans);
+  white-space: nowrap;
+}
+.viz-card .sc__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4) var(--s-16);
+  margin: 0 0 var(--s-4);
+  padding: 0;
+  list-style: none;
+  font: var(--w-regular) 13px/16px var(--font-sans);
+  color: var(--text-description);
+}
+.viz-card .sc__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-6);
+  margin: 0;
+}
+.sc__plot {
+  position: relative;
+  border-radius: var(--r-field);
+  touch-action: pan-y;
+}
+.sc__plot svg {
+  display: block;
+}
+.sc__close-line {
+  stroke: var(--viz-series);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.sc__avg50 {
+  stroke: var(--viz-avg50);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+.sc__avg200 {
+  stroke: var(--viz-avg200);
+  stroke-width: 1.5;
+  stroke-dasharray: 1.5 4;
+  stroke-linecap: round;
+}
+.sc__dot {
+  fill: var(--viz-series);
+  stroke: var(--bg-pane);
+  stroke-width: 2;
+}
+.sc__dot--avg50 {
+  fill: var(--viz-avg50);
+}
+.sc__dot--avg200 {
+  fill: var(--viz-avg200);
+}
+.sc__volume {
+  fill: var(--viz-muted);
+}
+.sc__volume--active {
+  fill: var(--text-helper);
+}
+
+/* ---------- market overview ---------- */
+.mk__head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-8);
+}
+.mk__title {
+  font: var(--w-medium) 14px/20px var(--font-sans);
+}
+.mk__head .desk-tag {
+  gap: var(--s-4);
+}
+.mk__head .desk-tag i {
+  font-size: 14px;
+  line-height: 1;
+}
+.mk__asof {
+  margin-left: auto;
+  font: var(--w-regular) 13px/16px var(--font-sans);
+  color: var(--text-helper);
+}
+.mk__tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: var(--s-12);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pane);
+}
+.mk__tile {
+  min-width: 0;
+  padding: var(--s-12);
+  border-left: 1px solid var(--border);
+}
+.mk__tile:first-child {
+  border-left: 0;
+}
+.mk__tile-label {
+  overflow: hidden;
+  font: var(--w-regular) 13px/16px var(--font-sans);
+  color: var(--text-description);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mk__tile-label .viz-mono {
+  font-size: 12px;
+  color: var(--text-helper);
+}
+.mk__tile-value {
+  margin-top: var(--s-4);
+  font: var(--w-medium) 18px/24px var(--font-sans);
+}
+.mk__tile-note {
+  font: var(--w-regular) 13px/16px var(--font-sans);
+  color: var(--text-helper);
+}
+.mk__breadth {
+  margin-top: var(--s-16);
+}
+.mk__breadth-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-12);
+}
+.mk__breadth-label {
+  font: var(--w-medium) 13px/16px var(--font-sans);
+  color: var(--text-description);
+}
+.mk__breadth-value {
+  font: var(--w-medium) 14px/20px var(--font-sans);
+}
+.mk__meter {
+  height: 8px;
+  margin-top: var(--s-6);
+  overflow: hidden;
+  background: var(--viz-track);
+  border-radius: 9999px;
+}
+.mk__meter span {
+  display: block;
+  height: 100%;
+  background: var(--viz-series);
+  border-radius: 9999px;
+}
+.mk__breadth-note {
+  margin-top: var(--s-6);
+  font: var(--w-regular) 13px/16px var(--font-sans);
+  color: var(--text-helper);
+}
+.mk__sectors {
+  margin-top: var(--s-16);
+}
+.mk__sectors-title {
+  font: var(--w-medium) 13px/16px var(--font-sans);
+  color: var(--text-description);
+}
+/* The chat styles every list in a reply (indent, space between items). These are not prose lists. */
+.viz-card .mk__bars {
+  margin: var(--s-8) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.viz-card .mk__bars .mk__row {
+  display: grid;
+  grid-template-columns: 172px minmax(0, 1fr) 56px;
+  align-items: center;
+  gap: var(--s-12);
+  height: 24px;
+  margin: 0 calc(-1 * var(--s-4));
+  padding: 0 var(--s-4);
+  border-radius: var(--r-field);
+  font: var(--w-regular) 13px/16px var(--font-sans);
+}
+.mk__row:hover,
+.mk__row:focus-visible {
+  background: var(--bg-subtle);
+}
+.mk__row-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mk__row-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.mk__track {
+  position: relative;
+  height: 12px;
+}
+.mk__zero {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  width: 1px;
+  background: var(--viz-axis);
+}
+.mk__bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 1px;
+}
+.mk__bar--up {
+  background: var(--viz-gain);
+  border-radius: 0 4px 4px 0;
+}
+.mk__bar--down {
+  background: var(--viz-loss);
+  border-radius: 4px 0 0 4px;
+}
+.mk__detail {
+  min-height: 32px;
+  margin-top: var(--s-8);
+  font: var(--w-regular) 13px/16px var(--font-sans);
+  color: var(--text-helper);
+}
+
+@media (max-width: 720px) {
+  .viz-card {
+    padding: var(--s-12);
+  }
+  .sc__stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .mk__tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mk__tile:nth-child(3) {
+    border-left: 0;
+  }
+  .mk__tile:nth-child(n + 3) {
+    border-top: 1px solid var(--border);
+  }
+  .viz-card .mk__bars .mk__row {
+    grid-template-columns: 158px minmax(0, 1fr) 52px;
+    gap: var(--s-8);
+  }
+}

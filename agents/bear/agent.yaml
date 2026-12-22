@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../agent.schema.json
+name: bear
+description: Bear researcher of the trading desk.
+mode: text
+llm: anthropic/claude-sonnet-5-5  # pinned 18 Dec: llm-smart kept landing on OpenAI models out of quota (FEEDBACK 17)
+
+tags:
+  project: trading-desk

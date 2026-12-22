@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../agent.schema.json
+# The portfolio manager: the agent the person talks to.
+# Sync the specialists first, then this one: npm run agents:sync
+
+name: desk
+description: Portfolio manager of a personal paper-trading research desk.
+mode: text
+llm: anthropic/claude-sonnet-5-5  # pinned 18 Dec: llm-smart kept landing on OpenAI models out of quota (FEEDBACK 17)
+
+# Specialist agents the desk hands work to. Each is offered to the model as a tool,
+# and each must already be synced.
+agents:
+  - config: fundamentals
+    tool: ask_fundamentals_analyst
+    description: >-
+      Fundamentals and valuation analyst. Reads the company's financial ratios and
+      reports valuation, growth, profitability, financial health and the next earnings
+      date. Send it the ticker.
+  - config: news
+    tool: ask_news_analyst
+    description: >-
+      News and sentiment analyst. Reads the news feed and the web for one stock and
+      reports catalysts, risks, upcoming events and mood, with sources. Send it the
+      ticker and what you want to know.
+    timeout_ms: 180000
+  - config: bull
+    tool: ask_bull
+    description: >-
+      Bull researcher. Makes the strongest honest case for buying. It sees only your
+      message, so send the ticker and every report in full.
+  - config: bear
+    tool: ask_bear
+    description: >-
+      Bear researcher. Makes the strongest honest case against buying. It sees only
+      your message, so send the ticker and the same reports you sent the bull, in full.
+
+# Functions the worker in server/ provides. The desk proposes and places no trade:
+# the owner does, with the Buy and Sell buttons the page shows under each verdict,
+# which run the risk rules on the desk server and ask before sending anything.
+tools:
+  - name: market
+    tools:
+      - get_portfolio
+      - technical_report
+      - market_scan
+      - find_listing
+
+tags:
+  project: trading-desk

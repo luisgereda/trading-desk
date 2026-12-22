@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../agent.schema.json
+name: fundamentals
+description: Fundamentals and valuation analyst of the trading desk.
+mode: text
+llm: llm-fast
+# Web search, for European listings: the ratio provider covers US listings only.
+search: search-fast
+
+tools:
+  - name: financials
+    tools:
+      - get_fundamentals
+
+tags:
+  project: trading-desk

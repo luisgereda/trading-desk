@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=../agent.schema.json
+name: news
+description: News and sentiment analyst of the trading desk.
+mode: text
+llm: llm-fast
+search: search-fast
+
+tools:
+  - name: feed
+    tools:
+      - get_news
+
+tags:
+  project: trading-desk

@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../agent.schema.json
+name: bull
+description: Bull researcher of the trading desk.
+mode: text
+llm: deepseek/DeepSeek-V4-Pro-0813  # a different provider from the bear; pinned 18 Dec (FEEDBACK 17)
+
+tags:
+  project: trading-desk
