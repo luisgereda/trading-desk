@@ -6,9 +6,9 @@ It trades an Alpaca **paper** account only. The server refuses to start on any o
 
 ## How it looks
 
-![The desk calls its analysts, each in their own office, then they meet to decide](docs/call.gif)
+![Asking whether NVIDIA is worth buying: the analysts research it, debate it on a call, give a verdict, then you challenge it on a team call](docs/call.gif)
 
-The desk gets its analysts on a call. Each one reports from their own office, then all five meet to decide.
+Ask about a stock and the desk gets its analysts on a call: each reports from their own office, then all five meet to decide. Then you can challenge the verdict on a call with them.
 
 | | |
 |---|---|
