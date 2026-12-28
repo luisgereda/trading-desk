@@ -1,6 +1,9 @@
 import { useId, useMemo, useState } from "react";
 import type { AIMarkdownCodeBlockProps } from "@stream-io/stream-agents-react";
+import { TeamCallDialog } from "./call/TeamCall";
+import { TeamCall } from "./call/team-call";
 import { money } from "./charts/shared";
+import { useReplyText } from "./reply-text";
 import { useDesk } from "./desk-data";
 import {
   checkOrder,
@@ -63,7 +66,17 @@ const pctText = (value: number): string =>
 export function TradeBlock({ data, fallback }: AIMarkdownCodeBlockProps) {
   const trades = useMemo(() => parseTrades(data), [data]);
   const [open, setOpen] = useState<{ symbol: string; side: Side } | null>(null);
+  const brief = useReplyText();
+  const [call, setCall] = useState<TeamCall | null>(null);
   if (trades.length === 0) return data.trim() ? null : <>{fallback}</>;
+  const symbols = trades.map((trade) => trade.symbol);
+
+  // The call starts here, on the click, not in an effect a double mount would repeat.
+  const callTheTeam = () => {
+    const next = new TeamCall(symbols, brief || data);
+    setCall(next);
+    void next.start();
+  };
 
   return (
     <section className="trade" aria-label="Act on the verdict">
@@ -72,8 +85,26 @@ export function TradeBlock({ data, fallback }: AIMarkdownCodeBlockProps) {
           <i className="ri-exchange-dollar-line" aria-hidden="true" /> Act on
           the verdict
         </span>
-        <span className="desk-tag desk-tag--paper">Paper</span>
+        <span className="trade__head-tools">
+          <button
+            type="button"
+            className="desk-btn desk-btn--secondary trade__call"
+            onClick={callTheTeam}
+            disabled={call !== null}
+          >
+            <i className="ri-phone-line" aria-hidden="true" />
+            Discuss on a call
+          </button>
+          <span className="desk-tag desk-tag--paper">Paper</span>
+        </span>
       </header>
+      {call ? (
+        <TeamCallDialog
+          call={call}
+          symbols={symbols}
+          onClose={() => setCall(null)}
+        />
+      ) : null}
       <ul className="trade__rows">
         {trades.map((trade) => {
           const active = open?.symbol === trade.symbol ? open.side : null;

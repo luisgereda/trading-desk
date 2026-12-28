@@ -5,6 +5,7 @@ import {
 } from "@stream-io/stream-agents-react";
 import { AgentAvatar } from "../AgentAvatar";
 import { mentionOf } from "../mentions";
+import { ReplyTextContext } from "../reply-text";
 import { AgentStage, type AnalystWork, type StageMode } from "./AgentStage";
 import {
   agentOfTool,
@@ -36,7 +37,16 @@ const REDUCED_MOTION =
  * A desk reply with its analysts' table above it. A reply that used no analyst and
  * wrote no discussion renders exactly as the SDK draws it.
  */
+/** The reply's whole text reaches the blocks inside it, such as the Buy/Sell block. */
 export function DeskReply(props: AssistantMessageParams) {
+  return (
+    <ReplyTextContext.Provider value={props.text || props.message.text}>
+      <DeskReplyBody {...props} />
+    </ReplyTextContext.Provider>
+  );
+}
+
+function DeskReplyBody(props: AssistantMessageParams) {
   const { message, parts, text, isGenerating } = props;
   const key = message.responseId ?? message.id;
   if (isGenerating) WATCHED.add(key);

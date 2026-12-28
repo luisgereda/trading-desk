@@ -61,3 +61,20 @@ Notes for the Agents team. Versions: CLI 1.16.0, `@stream-io/stream-agents` 0.9.
 17. **When the model provider is out of quota, the page only says "The agent couldn't answer."**
    Every reply failed in under a second. The session socket carried the reason (`error_code: provider_error`, OpenAI `insufficient_quota` / `credit_balance_exhausted` on `gpt-6.2-astra`, the model behind the managed `llm-smart` route), followed by a generic `internal_error` "something went wrong". The React SDK shows neither, and our own Stream Agents credit was fine ($14.55), so from the page it looked like our agent was broken. Two asks: show a short, safe reason on a failed turn (for example "The model provider is unavailable; try again later"), and let a managed route fall back to another provider when one returns a quota error.
    Seen through `api.router().routes("llm")`: `llm-smart` lists DeepSeek V4 Pro first and many healthy candidates, yet every turn landed on `openai/gpt-6.2-astra` (3 of 3 failed) or `gpt-6.2-sol` (1 of 1 failed), the last entries, and none fell back. Worked around by pinning `desk` and `bear` to `anthropic/claude-sonnet-5-5` and `bull` to `deepseek/DeepSeek-V4-Pro-0813` in their `agent.yaml`; the page answered again at once.
+
+## 23 Dec
+
+18. **Two voice agents on one Stream Video call push each other off.**
+   For a call with the whole team, we created five `mode: voice` sessions with the same `call: {type, id}`. Each new agent that joined made the one before it leave, with no error, even with a distinct `agent_id`. One agent per call works, and one browser can be on five `agent:<session>` calls at once, so the team call does that and the page routes the owner's microphone to the agent who has the floor (`web/src/call/team-call.ts`). Asks: support several agents on one call, or refuse the second join with an error instead of a silent swap. The `call` option is also in the types but not in the voice docs.
+
+19. **Every agent on a call shows up as the user `vision-agent`.**
+   The page can't tell which agent a participant is from the call; it relies on each agent having its own call. A participant name or custom field taken from the agent would help.
+
+20. **A voice agent that hears nobody checks in, then leaves on its own.**
+   An agent whose call is muted says "Are you still there?" after about 35 seconds and ends its session about 80 seconds after the last thing it heard (`end_reason: idle`, `end_fault: caller` in `QuerySessions`). Neither can be configured, and the docs don't mention either. On a panel where the owner talks to one agent at a time, the others drop out. The page mutes the agents that don't have the floor and offers "Bring back", which opens a new session briefed with the call so far. Asks: settings for the check-in and the idle timeout (or "never" for a listener on a panel).
+
+21. **Turning the microphone off and on again stops the agent hearing it.**
+   `call.microphone.disable()` and then `enable()` republished the track; the agent didn't hear anything after that and only did its idle check-in. Publishing one steady track per call through a Web Audio gain node, and changing only the volume, works. If re-publishing is meant to work, that is a bug; if not, the docs should say so.
+
+22. **Speech recognition misses the agents' names.**
+   Leaving each agent to decide when it was being spoken to failed: "Bull" was heard as "bill" or "bowl", even with the names in `keyterms`. Routing the microphone in the page avoided it.

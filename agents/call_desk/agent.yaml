@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=../agent.schema.json
+# The desk on the verdict call: the portfolio manager, speaking for the team.
+# Started by the desk server for one verdict (server/src/calls.ts), which passes the brief as
+# the session's instructions. Sync it by running getstream agents sync call_desk
+
+name: call_desk
+description: "The desk on the verdict call: the portfolio manager, speaking for the team."
+mode: voice
+
+# A pipeline rather than speech-to-speech, so the model is the one the text desk uses and
+# the voice stays the same whatever provider would have been picked.
+sts: ""
+stt: stt-fast
+llm: anthropic/claude-sonnet-5-5
+subagent: anthropic/claude-sonnet-5-5
+tts: cartesia/sonic-preview
+voice: 9c8880b2-ccf9-4730-b805-cea23df247d7  # Cartesia "Conrad": mature, composed authority
+
+greeting: Desk here. Ask me anything about the verdict, or bring in one of the analysts.
+
+keyterms:
+  - Desk
+  - News
+  - Fundamentals
+  - Bull
+  - Bear
+
+tags:
+  project: trading-desk

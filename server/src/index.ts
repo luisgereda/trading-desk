@@ -1,4 +1,8 @@
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import {
+  createServer,
+  type IncomingMessage,
+  type ServerResponse,
+} from "node:http";
 import { z } from "zod";
 import {
   SocketClosedError,
@@ -12,6 +16,14 @@ import {
   type Clock,
   type HistoryRange,
 } from "./broker/alpaca.js";
+import {
+  bringIn,
+  CALL_AGENTS,
+  CallGoneError,
+  endCall,
+  listen,
+  startCall,
+} from "./calls.js";
 import { config } from "./config.js";
 import { requestsToday, useStore } from "./data/eodhd.js";
 import { ToolError } from "./errors.js";
@@ -60,6 +72,13 @@ const OrderRequest = z.object({
   stop_price: z.number().positive().optional(),
   /** What the desk said, for the record. */
   thesis: z.string().min(1).max(800),
+});
+
+/** A team call about the verdict the owner is reading. */
+const CallRequest = z.object({
+  symbols: z.array(z.string().regex(/^[A-Z][A-Z0-9.-]{0,17}$/)).max(5),
+  /** The desk's written answer, debate block included: every agent's brief. */
+  brief: z.string().min(1).max(40_000),
 });
 
 async function readJson(req: IncomingMessage, limit = 4096): Promise<unknown> {
@@ -116,7 +135,8 @@ const http = createServer(async (req, res) => {
     // run here, in code; nothing is sent to the broker until they press "Place order",
     // which posts to the execute route above with the id this returns.
     if (pathname === "/api/proposals" && req.method === "POST") {
-      if (req.headers["x-desk-request"] !== "1") return send(res, 403, "Forbidden");
+      if (req.headers["x-desk-request"] !== "1")
+        return send(res, 403, "Forbidden");
       let body: unknown;
       try {
         body = await readJson(req);
@@ -124,23 +144,97 @@ const http = createServer(async (req, res) => {
         return send(res, 400, "The order request was not valid JSON.");
       }
       const order = OrderRequest.safeParse(body);
-      if (!order.success) return send(res, 400, "The order request is missing a ticker, a side or a size.");
+      if (!order.success)
+        return send(
+          res,
+          400,
+          "The order request is missing a ticker, a side or a size.",
+        );
       const { symbol, side, target_pct, stop_price, thesis } = order.data;
       if (europeanExchange(symbol)) {
-        return send(res, 422, `${symbol} is a European home listing. The paper broker trades US listings only.`);
+        return send(
+          res,
+          422,
+          `${symbol} is a European home listing. The paper broker trades US listings only.`,
+        );
       }
       try {
         return send(
           res,
           200,
-          await propose(tradeDeps, { symbol, side, targetPct: target_pct, stopPrice: stop_price, thesis }),
+          await propose(tradeDeps, {
+            symbol,
+            side,
+            targetPct: target_pct,
+            stopPrice: stop_price,
+            thesis,
+          }),
         );
       } catch (error) {
         if (error instanceof ToolError) return send(res, 422, error.message);
         throw error;
       }
     }
+    // The team call about a verdict: the desk joins at once, an analyst when brought in.
+    if (pathname === "/api/calls" && req.method === "POST") {
+      if (req.headers["x-desk-request"] !== "1")
+        return send(res, 403, "Forbidden");
+      let body: unknown;
+      try {
+        body = await readJson(req, 64 * 1024);
+      } catch {
+        return send(
+          res,
+          400,
+          "The call request was not valid JSON or was too long.",
+        );
+      }
+      const asked = CallRequest.safeParse(body);
+      if (!asked.success)
+        return send(res, 400, "The call request needs the verdict's text.");
+      return send(res, 200, await startCall(stream, asked.data));
+    }
+    const callAction = /^\/api\/calls\/([\w-]{1,64})\/(agents|end)$/.exec(
+      pathname,
+    );
+    if (callAction && req.method === "POST") {
+      if (req.headers["x-desk-request"] !== "1")
+        return send(res, 403, "Forbidden");
+      const [, callId, action] = callAction as unknown as [
+        string,
+        string,
+        string,
+      ];
+      if (action === "end") {
+        await endCall(callId, "owner");
+        return send(res, 200, { ended: true });
+      }
+      let body: unknown;
+      try {
+        body = await readJson(req);
+      } catch {
+        return send(res, 400, "The request was not valid JSON.");
+      }
+      const agent = z.object({ agent: z.enum(CALL_AGENTS) }).safeParse(body);
+      if (!agent.success) return send(res, 400, "Say which agent to bring in.");
+      try {
+        return send(res, 200, {
+          sessionId: await bringIn(stream, callId, agent.data.agent),
+        });
+      } catch (error) {
+        if (error instanceof CallGoneError)
+          return send(res, 410, error.message);
+        throw error;
+      }
+    }
     if (req.method !== "GET") return send(res, 405, "Method not allowed");
+
+    const callEvents = /^\/api\/calls\/([\w-]{1,64})\/events$/.exec(pathname);
+    if (callEvents) {
+      if (!listen(callEvents[1]!, res))
+        return send(res, 410, "That call has ended.");
+      return;
+    }
 
     // What the charts in the chat draw. The agent writes only the ticker; the figures come from here.
     const chart = /^\/api\/chart\/([A-Za-z0-9][A-Za-z0-9.-]{0,17})$/.exec(

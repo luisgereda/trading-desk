@@ -1452,3 +1452,21 @@ button.side__member:focus-visible .side__member-at {
     flex: 1;
   }
 }
+
+/* The verdict block's header: the call button and the Paper tag. */
+.trade__head-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-8);
+  flex-shrink: 0;
+}
+.trade__call {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-6);
+}
+@media (max-width: 480px) {
+  .trade__head {
+    flex-wrap: wrap;
+  }
+}
