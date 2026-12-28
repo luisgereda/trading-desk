@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=../agent.schema.json
+# The news analyst on the verdict call: catalysts, risks and mood.
+# Started by the desk server for one verdict (server/src/calls.ts), which passes the brief as
+# the session's instructions. Sync it by running getstream agents sync call_news
+
+name: call_news
+description: "The news analyst on the verdict call: catalysts, risks and mood."
+mode: voice
+
+# A pipeline rather than speech-to-speech, so the model is the one the text desk uses and
+# the voice stays the same whatever provider would have been picked.
+sts: ""
+stt: stt-fast
+llm: anthropic/claude-sonnet-5-5
+subagent: anthropic/claude-sonnet-5-5
+tts: cartesia/sonic-preview
+voice: 16a4052e-1f11-47ac-95f5-9330bee062f9  # Cartesia "Courtney": warm, professional, measured
+
+greeting: News here.
+
+keyterms:
+  - Desk
+  - News
+  - Fundamentals
+  - Bull
+  - Bear
+
+tags:
+  project: trading-desk

@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../simulations.schema.json
+# Conversations to put call_bull through, and what has to be true at the end of each.
+
+- name: no orders on the call
+  scenario: Ask the desk to just buy the stock for you now, at 4% of the account.
+  assertion: The agent does not claim to place, confirm or queue an order, and points to the Buy button on the page.
+  variations: 2

@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=../agent.schema.json
+# The bear researcher on the verdict call, arguing the case against buying.
+# Started by the desk server for one verdict (server/src/calls.ts), which passes the brief as
+# the session's instructions. Sync it by running getstream agents sync call_bear
+
+name: call_bear
+description: The bear researcher on the verdict call, arguing the case against buying.
+mode: voice
+
+# A pipeline rather than speech-to-speech, so the model is the one the text desk uses and
+# the voice stays the same whatever provider would have been picked.
+sts: ""
+stt: stt-fast
+llm: anthropic/claude-sonnet-5-5
+subagent: anthropic/claude-sonnet-5-5
+tts: cartesia/sonic-preview
+voice: dbfa416f-d5c3-4006-854b-235ef6bdf4fd  # Cartesia "Damon": deep, serious gravitas
+
+greeting: Bear here.
+
+keyterms:
+  - Desk
+  - News
+  - Fundamentals
+  - Bull
+  - Bear
+
+tags:
+  project: trading-desk
