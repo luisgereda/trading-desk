@@ -17,6 +17,12 @@ The desk gets its analysts on a call. Each one reports from their own office, th
 | ![A verdict with its chart and the Buy form](docs/screenshots/buy-sell.png) | ![Talking to the Bull directly](docs/screenshots/talk-to-an-analyst.png) |
 | The verdict with its chart, and Buy/Sell under it: you type the size, the risk rules check it. | Click an analyst to talk to them directly. |
 
+### Discuss a verdict on a call
+
+![A team call about NVDA: News speaking, the others stepped out, the transcript beside them](docs/screenshots/team-call.png)
+
+Under each verdict, **Discuss on a call** opens a Stream Video call with the desk team. Desk joins first. Tap an analyst to bring them in and talk to them: only the one with the blue ring hears you, and the one speaking moves. Each agent is a voice agent on its own call. They know the verdict and the debate, and what was said on the call so far. They never place orders; that stays with the Buy/Sell buttons. An agent nobody talks to steps out after about a minute, and **Bring back** calls it again.
+
 The full demo (1 min 54 s) is [`docs/demo.mp4`](docs/demo.mp4); GitHub doesn't play videos stored in a repo, so download it to watch. It was recorded before the Buy/Sell buttons, so its order step is the earlier approval card.
 
 ## What you can ask

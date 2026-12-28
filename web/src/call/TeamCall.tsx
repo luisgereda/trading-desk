@@ -89,7 +89,12 @@ export function TeamCallDialog({
                 key={id}
                 id={id}
                 line={state.agents[id]}
-                floor={state.floor === id && !over}
+                floor={
+                  state.floor === id &&
+                  !over &&
+                  (state.agents[id].state === "on" ||
+                    state.agents[id].state === "joining")
+                }
                 ownerSpeaking={state.ownerSpeaking && state.floor === id}
                 muted={state.muted}
                 over={over}
@@ -150,6 +155,11 @@ function statusOf(state: TeamCallState): string {
   if (state.error) return state.error;
   if (state.phase === "starting") return "Calling the desk…";
   const name = AGENT_BY_ID[state.floor].name;
+  const line = state.agents[state.floor].state;
+  if (line === "joining") return `Calling ${name}…`;
+  // The agent who had the floor stepped out: nobody hears the owner now.
+  if (line !== "on")
+    return `${name} stepped out. Tap someone to bring them back.`;
   if (state.muted) return `Muted. Unmute to talk to ${name}.`;
   return `${name} hears you. Tap someone else to talk to them.`;
 }
