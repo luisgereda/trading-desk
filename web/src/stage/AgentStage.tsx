@@ -59,11 +59,11 @@ export type StageMode =
 type Work = Readonly<Partial<Record<AgentId, AnalystWork>>>;
 
 /** What a robot does on camera: rows of its sheet (see call.ts). */
-type Pose = "idle" | "talk" | "type" | "thumbs" | "cheer";
+export type Pose = "idle" | "talk" | "type" | "thumbs" | "cheer";
 /** What its laptop shows: its own work, the call (the others' faces), or a mark. */
-type Screen = "work" | "call" | "done" | "failed" | "verdict";
+export type Screen = "work" | "call" | "done" | "failed" | "verdict";
 
-type Person = {
+export type Person = {
   readonly id: AgentId;
   readonly pose: Pose;
   readonly screen: Screen;
@@ -676,7 +676,7 @@ function ViewOf({ view }: { view: View }) {
 }
 
 /** One camera: the agent's office, the robot at its desk, its mug and laptop. */
-function Picture({
+export function Picture({
   person,
   others,
   speaker,
@@ -989,7 +989,7 @@ function CaptionOf({
   );
 }
 
-function Bars({ on }: { on: boolean }) {
+export function Bars({ on }: { on: boolean }) {
   return (
     <span
       className={on ? "call-bars call-bars--on" : "call-bars"}

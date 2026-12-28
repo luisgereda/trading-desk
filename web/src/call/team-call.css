@@ -1,0 +1,352 @@
+/*
+ * The team call: the stage's dark call window (stage.css), opened over the page. Each
+ * tile is an agent's camera; the one with the floor hears the owner and wears a blue
+ * ring. Motion: opacity and transform only, none under prefers-reduced-motion.
+ */
+.team-call {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: var(--s-16);
+  background: rgba(9, 14, 26, 0.64);
+  animation: team-call-fade 160ms ease-out both;
+}
+
+@keyframes team-call-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.team-call__window {
+  width: min(1280px, 100%);
+  max-height: calc(100dvh - 2 * var(--s-16));
+  overflow: auto;
+  outline: none;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+  animation: team-call-rise 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@keyframes team-call-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+}
+
+.team-call__live,
+.team-call__count {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-6);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--call-muted);
+  white-space: nowrap;
+}
+
+.team-call__live {
+  padding: 2px var(--s-8);
+  border-radius: 6px;
+  background: var(--call-panel);
+  color: var(--call-text);
+}
+
+.team-call__live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff4d4f;
+  animation: call-blink 1.6s ease-in-out infinite;
+}
+
+/* The window scrolls on a short screen; the cameras keep their size. */
+.team-call__stage,
+.team-call__foot,
+.team-call__window > .call__bar {
+  flex-shrink: 0;
+}
+
+/* Cameras on the left, the transcript on the right. */
+.team-call__stage {
+  container: call / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 34%);
+  gap: var(--s-8);
+  min-width: 0;
+}
+
+/* The transcript takes the cameras' height and never adds to it. */
+.team-call__stage > .team-call__notes {
+  contain: size;
+}
+
+/*
+ * In the replay the grid lies over a picture of fixed shape (absolute, sized by its
+ * height). Here it is in the flow: columns share the width, each camera keeps its shape.
+ */
+.team-call__grid {
+  position: static;
+  align-content: start;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+/* Three on top, two below in the middle, as on a video call. */
+.team-call__grid > * {
+  grid-column: span 2;
+}
+
+.team-call__grid > :nth-child(4) {
+  grid-column: 2 / span 2;
+}
+
+/* A tile that is a button looks like any other camera. */
+button.team-tile {
+  display: flex;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+button.team-tile:focus-visible {
+  outline: 2px solid var(--desk-light);
+  outline-offset: 2px;
+}
+
+/* Who hears the owner: a Stream blue ring, over the speaking ring. */
+.team-tile--floor::after {
+  border-color: #005fff;
+  border-width: 3px;
+}
+
+.team-tile--floor.call-tile--speaking::after {
+  border-color: var(--call-live);
+}
+
+/* Not on the call yet: their office, at work, dimmed, with a way in. */
+.team-tile--away .call-picture {
+  filter: saturate(0.55) brightness(0.62);
+  transition: filter 160ms ease-out;
+}
+
+@media (hover: hover) {
+  button.team-tile--away:hover .call-picture {
+    filter: saturate(0.8) brightness(0.8);
+  }
+}
+
+.team-tile__badge,
+.team-tile__invite,
+.team-tile__note {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: var(--w-medium);
+  white-space: nowrap;
+}
+
+/* Bottom left: the top corners hold the name and the voice bars. */
+.team-tile__badge {
+  bottom: 6px;
+  left: 6px;
+  background: #005fff;
+  color: #fff;
+}
+
+.team-tile__invite {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 6px 12px;
+  background: rgba(26, 27, 37, 0.82);
+  color: #fff;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.team-tile__note {
+  top: 6px;
+  right: 6px;
+  background: rgba(26, 27, 37, 0.75);
+  color: var(--call-muted);
+}
+
+/*
+ * The transcript: beside the cameras, as tall as they are, scrolling on its own;
+ * below them on a narrow window. Every line is shown in full.
+ */
+.team-call__notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-8);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--s-12);
+  border-radius: 6px;
+  background: var(--call-panel);
+}
+
+.team-call__notes-title {
+  margin: 0;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: var(--w-medium);
+  color: var(--call-text);
+}
+
+.team-call__lines {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-8);
+  margin: 0;
+  padding: 0 var(--s-4) 0 0;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* The page keeps it at the latest line; the browser's anchoring would read as the
+     owner scrolling up. */
+  overflow-anchor: none;
+  scrollbar-width: thin;
+  scrollbar-color: #3a4864 transparent;
+}
+
+.team-call__lines:focus-visible {
+  outline: 2px solid var(--desk-light);
+  outline-offset: 2px;
+}
+
+.team-call__line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-8);
+  min-width: 0;
+  font-size: 13px;
+  line-height: 19px;
+  animation: call-in 200ms var(--ease-out) both;
+}
+
+.team-call__line .call-tile__dot {
+  flex-shrink: 0;
+  transform: translateY(-1px);
+}
+
+/* Full sentences; the agents' paragraph breaks kept. */
+.team-call__line-text {
+  min-width: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  color: #cfd8e8;
+}
+
+.team-call__line-text b {
+  font-weight: var(--w-medium);
+  color: var(--call-text);
+}
+
+.team-call__empty {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--call-muted);
+}
+
+.team-call__dot--owner {
+  background: #ffffff;
+}
+
+.team-call__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-12);
+  min-width: 0;
+}
+
+.team-call__status {
+  margin: 0;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--call-muted);
+}
+
+.team-call__controls {
+  display: inline-flex;
+  gap: var(--s-8);
+  flex-shrink: 0;
+}
+
+.call__btn.team-call__leave {
+  border-color: #d90d10;
+  background: #d90d10;
+  color: #fff;
+}
+
+@media (hover: hover) {
+  .call__btn.team-call__leave:hover {
+    background: #b80b0e;
+  }
+}
+
+/* Narrower: the transcript goes below the cameras, with a height of its own. */
+@container call (max-width: 860px) {
+  .team-call__stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .team-call__stage > .team-call__notes {
+    contain: none;
+    height: 240px;
+  }
+}
+
+/* A phone: two cameras a row, the last one centred. */
+@container call (max-width: 560px) {
+  .team-call__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .team-call__grid > :nth-child(4) {
+    grid-column: span 2;
+  }
+  .team-call__grid > :nth-child(5) {
+    grid-column: 2 / span 2;
+  }
+}
+
+@media (max-width: 600px) {
+  .team-call {
+    padding: 0;
+  }
+  .team-call__window {
+    max-height: 100dvh;
+    min-height: 100dvh;
+    border-radius: 0;
+  }
+  .team-call__foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .team-call__controls > * {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .team-call,
+  .team-call__window,
+  .team-call__live-dot {
+    animation: none;
+  }
+}
